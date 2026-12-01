@@ -84,8 +84,9 @@ test('Campaign film: a media error offers retry and direct-file recovery',async(
 test('Campaign film: a failed script preserves a dated fallback and transcript',async({page})=>{
  await page.route('**/campaign-film.js*',r=>r.fulfill({contentType:'text/javascript',body:'/* Film script unavailable in this test. */'}));
  await page.goto('/index.html#campaign-film');
- await expect(page.locator('#film-heading')).toBeInViewport();
- await page.locator('#film-heading').click();
+ const summary=page.locator('#film-heading');
+ await expect(summary).toBeInViewport();
+ if(await page.locator('#campaign-film').getAttribute('open')===null) await summary.press('Enter');
  await expect(page.locator('.film-player .film-poster:visible')).toHaveAttribute('href',selectedMedia(page).slice(1));
  await expect(page.locator('#film-heading')).toContainText('14 October 2026');
  await page.locator('#film-transcript > summary').click();await expect(page.locator('#film-transcript')).toContainText('Please share this film.');
@@ -152,10 +153,18 @@ test('Campaign film: playback and sharing remain available after the originally 
  await expect.poll(()=>video.evaluate(v=>v.paused)).toBe(true);
 });
 
-test('Campaign film: petition handoff and Back preserve the optional section',async({page})=>{
+test('Campaign film: the original shared fragment still works after both featured handoffs',async({page,hasTouch})=>{
+ await page.route(rally,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional rally watch page</h1>'}));
  await page.route(petition,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional petition</h1>'}));
- await page.goto('/index.html#campaign-film');await page.locator('#film-petition-action').focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(petition);
- await page.goBack();await expect(page).toHaveURL(/#campaign-film$/);await expect(page.locator('#film-play')).toBeVisible();
+ await page.goto('/index.html');await page.goto('/index.html#rally-video');
+ const watch=page.getByRole('link',{name:'Watch the rally video on YouTube'});
+ if(hasTouch) await watch.tap();else await watch.press('Enter');
+ await expect(page).toHaveURL(rally);await page.goBack();
+ await page.locator('#film-petition-action').press('Enter');await expect(page).toHaveURL(petition);
+ await page.goBack();await expect(page).toHaveURL(/#rally-video$/);
+ await page.goto('/index.html#campaign-film');
+ await expect(page.locator('#film-heading')).toBeInViewport();
+ await expect(page.locator('#film-play')).toBeVisible();
 });
 
 for(const width of [320,390,700,701,1440])test(`Campaign film: ${width}px chooses a matching poster, frame and single MP4`,async({page})=>{
@@ -195,6 +204,7 @@ test('Campaign film: keyboard focus on Play stays visible inside the rounded pla
  for(const colorScheme of ['light','dark']){
   await page.emulateMedia({colorScheme});
   await page.goto('/index.html');
+  await page.locator('#film-heading').press('Enter');
   const play=page.locator('#film-play');
   await play.scrollIntoViewIfNeeded();
   await play.focus();

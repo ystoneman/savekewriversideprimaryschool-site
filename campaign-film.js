@@ -2,8 +2,16 @@
 (() => {
   const section = document.getElementById('campaign-film');
   if (!section) return;
-  function openSharedFilm() {
-    if (window.location.hash === '#campaign-film') section.open = true;
+  function openSharedFilm(event) {
+    if (window.location.hash !== '#campaign-film') return;
+    section.open = true;
+    if (!event) return;
+    // WebKit can return to the top when fragment navigation follows a Back handoff.
+    requestAnimationFrame(() => {
+      if (window.location.hash === '#campaign-film' && window.scrollY === 0) {
+        section.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    });
   }
   openSharedFilm();
   window.addEventListener('hashchange', openSharedFilm);

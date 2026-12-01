@@ -2,10 +2,10 @@
 .campaign-film h2{font:400 clamp(1.65rem,4vw,2.2rem)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-.02em;margin:0 0 8px}
 .film-date{font-size:13px;color:var(--muted);margin:0 0 16px}
 .campaign-film figure{margin:0}
+.rally-video-actions{grid-row:1 / span 2;max-width:640px;min-width:0}
 .campaign-film .rally-video-watch {
-  grid-row:1 / span 2;
-  width:fit-content;
-  max-width:100%;
+  justify-content:center;
+  width:100%;
   min-height:64px;
   gap:10px;
   text-align:center;
