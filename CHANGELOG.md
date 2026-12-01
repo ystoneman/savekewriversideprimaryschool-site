@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — York House rally video on Home
+
+- Feature the campaign’s 12 November rally video on Home, with a direct YouTube watch link, then the council petition button. Keep the 14 October campaign film, media links and transcript at the existing share permalink.
+- Use Richmond’s verified 24 November closure date in the active campaign routes. Keep the council’s dated signature record and the separately verified Parliament moderation link visible after closure, with the live online-signature refresh retired.
+
 ## Unreleased — legal fund wording
 
 - Record the campaign’s 11 November Letter Before Action in the legal fund update and use time-neutral wording beside the donation link.

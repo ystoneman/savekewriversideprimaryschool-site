@@ -2,6 +2,21 @@
 .campaign-film h2{font:400 clamp(1.65rem,4vw,2.2rem)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-.02em;margin:0 0 8px}
 .film-date{font-size:13px;color:var(--muted);margin:0 0 16px}
 .campaign-film figure{margin:0}
+.campaign-film .rally-video-watch {
+  grid-row:1 / span 2;
+  width:fit-content;
+  max-width:100%;
+  min-height:64px;
+  gap:10px;
+  text-align:center;
+  line-height:1.2;
+}
+.rally-video-watch svg{flex:none}
+.film-archive{border-top:1px solid var(--line);margin-top:24px;scroll-margin-top:24px}
+.film-archive>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-block:12px;font-weight:700;cursor:pointer}
+.film-archive>summary svg{flex:none}
+.film-archive[open]>summary svg{transform:rotate(180deg)}
+.film-context{max-width:65ch;margin:0 0 16px;color:var(--muted)}
 .film-player{position:relative;aspect-ratio:16/9;background:#193e36;border-radius:8px;overflow:hidden}
 .film-player video{display:block;width:100%;height:100%;aspect-ratio:inherit;object-fit:contain}
 .film-poster{display:block;position:relative;width:100%;height:100%;padding:0;border:0;background:#193e36;color:#fff;cursor:pointer;font:700 18px/1.3 Arial,Helvetica,sans-serif;text-align:center;text-decoration:none}

@@ -24,10 +24,13 @@
       respond.setAttribute('aria-labelledby', closed ? 'respond-closed-title' : 'respond-title');
     }
     if (petitionAction) {
-      const expired = today > '2027-01-13';
+      const expired = today > '2026-11-24';
       const title = expired ? 'View the petition' : 'Sign the petition';
       const label = expired ? 'View petition · closed' : 'Sign petition by';
       const heading = document.getElementById('petition-title');
+      const note = document.getElementById('involved-petition-note');
+      const text = expired ? 'The council petition received 529 signatures and closed on 24 November 2026.' : 'For people who live, work or study in Richmond borough. You’ll need a Richmond Account.';
+      if (note.textContent !== text) note.textContent = text;
       const actionLabel = petitionAction.querySelector('[data-petition-label]');
       if (heading.textContent !== title) heading.textContent = title;
       if (actionLabel.textContent !== label) actionLabel.textContent = label;

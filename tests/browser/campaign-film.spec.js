@@ -4,6 +4,7 @@ const portrait='/media/kew-petition-film-ram-4x5-20261014.mp4?v=2026101805';
 const mediaRoute='**/media/kew-petition-film-ram-*.mp4*';
 const selectedMedia=page=>page.viewportSize().width<=700?portrait:media;
 const petition='https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249';
+const rally='https://www.youtube.com/shorts/vkmH3aUkqsY';
 
 test('Campaign video: the opening retains its background soundtrack before narration',async({page})=>{
  await page.goto('/index.html#campaign-film');
@@ -18,32 +19,39 @@ test('Campaign video: the opening retains its background soundtrack before narra
  expect(rms,'The music/effects opening must not become silent in a narration-only remux').toBeGreaterThan(.002);
 });
 
-test('Campaign video: petition below the player and optional transcript preserve homepage actions',{tag:'@home-smoke'},async({page})=>{
- const requests=[];page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('.mp4'))requests.push(r.url());});
- await page.goto('/index.html');
- const before=await page.locator('.home-plan').boundingBox();
- expect(await page.locator('#campaign-film').evaluate(el=>el.previousElementSibling.classList.contains('hero-grid'))).toBe(true);
+test('Homepage features the rally and keeps the council petition and dated archive below it',{tag:'@home-smoke'},async({page,hasTouch})=>{
+ const requests=[];
+ page.on('request',r=>{const url=new URL(r.url());if(url.pathname.endsWith('.mp4')||url.hostname.endsWith('youtube.com'))requests.push(r.url());});
+ await page.route(rally,route=>route.fulfill({contentType:'text/html',body:'<h1>Fictional rally watch page</h1>'}));
+ await page.clock.setFixedTime(new Date('2026-12-01T12:00:00Z'));
+ await page.goto('/index.html#rally-video');
+ const feature=page.locator('#rally-video');
+ const watch=feature.getByRole('link',{name:'Watch the rally video on YouTube'});
+ expect(await feature.evaluate(el=>el.previousElementSibling.classList.contains('hero-grid'))).toBe(true);
+ await expect(feature.getByRole('heading')).toHaveText('The rally at York House');
+ await expect(feature.locator('time').first()).toHaveAttribute('datetime','2026-11-12');
+ await expect(watch).toHaveAttribute('href',rally);
  await expect(page.locator('main a[href="'+petition+'"]')).toHaveCount(3);
- await expect(page.locator('#petition-action, #film-petition-action')).toHaveCount(2);
- await expect(page.locator('#petition-progress .petition-source a')).toHaveAttribute('href',petition);
- await expect(page.locator('#petition-note')).toContainText('13 January 2027');
- await expect(page.locator('#petition-note')).toContainText('live, work or study');
- await expect(page.locator('#petition-note')).toContainText('Richmond Account');
- await expect(page.locator('#film-heading')).toHaveText('Campaign video');
- await expect(page.locator('#film-petition-action')).toHaveAttribute('href',petition);
- expect(await page.locator('#film-petition-action').evaluate(el=>el.closest('.film-petition').previousElementSibling.tagName)).toBe('FIGURE');
- await expect(page.locator('#film-transcript')).not.toHaveAttribute('open');
- await expect(page.locator('#film-transcript > summary')).toHaveText('Transcript');
- await expect(page.locator('.film-download:visible')).toHaveCount(0);
- await page.locator('#film-play').scrollIntoViewIfNeeded();
+ await expect(page.locator('#petition-action, #film-petition-action')).toHaveText(['View the council petition','View the council petition']);
+ await expect(page.locator('#film-petition-note')).toHaveText('The council petition closed on 24 November 2026.');
+ await expect(page.locator('.rally-video-watch + .film-petition #film-petition-action')).toHaveAttribute('href',petition);
+ const archive=page.locator('#campaign-film');
+ await expect(archive).not.toHaveAttribute('open');
+ await expect(archive.locator('summary').first()).toHaveText('Campaign film · 14 October 2026');
+ expect(requests).toEqual([]);
+ if(hasTouch) await watch.tap();else{await watch.focus();await page.keyboard.press('Enter');}
+ await expect(page).toHaveURL(rally);
+ await page.goBack();
+ await expect(watch).toBeInViewport();
+ await archive.locator('summary').first().click();
+ await expect(page.locator('#film-context')).toContainText('closed on 24 November 2026');
  await expect(page.locator('#film-play')).toBeVisible();
  await expect(page.locator('#campaign-film-video')).toHaveCount(0);
- expect(requests).toEqual([]);
+ await expect(page.locator('#film-transcript')).not.toHaveAttribute('open');
  await page.locator('#film-transcript > summary').click();
  await expect(page.locator('#film-transcript')).toContainText('No final decision has been made.');
  await expect(page.locator('#film-transcript')).toContainText('View or sign');
- await page.evaluate(()=>window.scrollTo(0,0));
- expect((await page.locator('.home-plan').boundingBox()).y).toBe(before.y);
+ expect(requests).toEqual([rally]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -76,8 +84,10 @@ test('Campaign film: a media error offers retry and direct-file recovery',async(
 test('Campaign film: a failed script preserves a dated fallback and transcript',async({page})=>{
  await page.route('**/campaign-film.js*',r=>r.fulfill({contentType:'text/javascript',body:'/* Film script unavailable in this test. */'}));
  await page.goto('/index.html#campaign-film');
+ await expect(page.locator('#film-heading')).toBeInViewport();
+ await page.locator('#film-heading').click();
  await expect(page.locator('.film-player .film-poster:visible')).toHaveAttribute('href',selectedMedia(page).slice(1));
- await expect(page.locator('#film-context')).toContainText('14 October 2026');
+ await expect(page.locator('#film-heading')).toContainText('14 October 2026');
  await page.locator('#film-transcript > summary').click();await expect(page.locator('#film-transcript')).toContainText('Please share this film.');
 });
 
@@ -96,13 +106,16 @@ test('Campaign film: Retry recovers after the first media response fails',async(
 test.describe('Campaign film without JavaScript',()=>{
  test.use({javaScriptEnabled:false});
  test('Dated native-link fallback and transcript remain usable',async({page})=>{
-  await page.goto('/index.html#campaign-film');await expect(page.locator('.film-player .film-poster:visible')).toHaveAttribute('href',selectedMedia(page).slice(1));
-  await expect(page.locator('#film-context')).toContainText('14 October 2026');
-  await expect(page.locator('#petition-note')).toContainText('13 January 2027');
+  await page.goto('/index.html#campaign-film');
+  await expect(page.locator('#film-heading')).toBeInViewport();
+  await page.locator('#film-heading').click();
+  await expect(page.locator('.film-player .film-poster:visible')).toHaveAttribute('href',selectedMedia(page).slice(1));
+  await expect(page.locator('#film-heading')).toContainText('14 October 2026');
+  await expect(page.locator('#petition-note')).toContainText('24 November 2026');
   await expect(page.locator('main a[href="'+petition+'"]')).toHaveCount(3);
  await expect(page.locator('#petition-action, #film-petition-action')).toHaveCount(2);
  await expect(page.locator('#petition-progress .petition-source a')).toHaveAttribute('href',petition);
-  await expect(page.locator('#film-petition-action')).toHaveText('View or sign the petition');
+  await expect(page.locator('#film-petition-action')).toHaveText('View the council petition');
   await page.locator('#film-share-fallback > summary').click();
   await expect(page.locator('#film-share-url')).toHaveValue('https://savekewriversideprimaryschool.org/#campaign-film');
   await expect(page.locator('#film-share-fallback a[download]')).toHaveCount(2);
@@ -114,21 +127,29 @@ test.describe('Campaign film without JavaScript',()=>{
 
 for(const [at,closed,consultation] of [
  ['2026-10-16T22:59:59Z',false,true],['2026-10-16T23:00:00Z',false,false],
- ['2027-01-13T23:59:59Z',false,false],['2027-01-14T00:00:00Z',true,false],
+ ['2026-11-24T23:59:59Z',false,false],['2026-11-25T00:00:00Z',true,false],
 ])test(`Campaign film: London-date invitation at ${at}`,async({page})=>{
  await page.clock.setFixedTime(new Date(at));await page.goto('/index.html#campaign-film');
- await expect(page.locator('#petition-action')).toHaveText(closed?'View the petition':'Sign the petition');
- await expect(page.locator('#film-petition-action')).toHaveText(closed?'View the petition':'Sign the petition');
+ await expect(page.locator('#petition-action')).toHaveText(closed?'View the council petition':'Sign the petition');
+ await expect(page.locator('#film-petition-action')).toHaveText(closed?'View the council petition':'Sign the petition');
  expect(await page.locator('#film-petition-note').textContent()).toBe(await page.locator('#petition-note').textContent());
- if(closed){await expect(page.locator('.film-player')).toBeHidden();await expect(page.locator('#film-status')).toContainText('deadline');await expect(page.locator('#film-download')).toBeHidden();await expect(page.locator('#film-portrait-download')).toBeHidden();await expect(page.locator('.film-sharing')).toBeHidden();}
- else{await expect(page.locator('#film-play')).toBeVisible();if(consultation)await expect(page.locator('#petition-note')).toContainText('does not replace');else await expect(page.locator('#petition-note')).not.toContainText('consultation response');}
+ await expect(page.locator('#film-play')).toBeVisible();
+ if(consultation)await expect(page.locator('#petition-note')).toContainText('does not replace');
+ else await expect(page.locator('#petition-note')).not.toContainText('consultation response');
 });
 
-test('Campaign film: returning after expiry removes the old player without downloading it',async({page})=>{
- await page.clock.setFixedTime(new Date('2027-01-13T23:59:59Z'));await page.goto('/index.html#campaign-film');
- await page.clock.setFixedTime(new Date('2027-01-14T00:00:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
- await expect(page.locator('.film-player')).toBeHidden();await expect(page.locator('#petition-action')).toHaveText('View the petition');
- await expect(page.locator('.film-sharing')).toBeHidden();
+test('Campaign film: playback and sharing remain available after the originally advertised deadline',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-14T00:00:00Z'));
+ await page.goto('/index.html#campaign-film');
+ await expect(page.locator('#film-heading')).toBeInViewport();
+ await expect(page.locator('#film-context')).toContainText('closed on 24 November 2026');
+ await expect(page.locator('#film-share-trigger')).toBeVisible();
+ await page.locator('#film-play').click();
+ const video=page.locator('#campaign-film-video');
+ await expect.poll(()=>video.evaluate(v=>v.currentTime),{timeout:15000}).toBeGreaterThan(.2);
+ await page.locator('#film-heading').click();
+ await expect(video).toBeHidden();
+ await expect.poll(()=>video.evaluate(v=>v.paused)).toBe(true);
 });
 
 test('Campaign film: petition handoff and Back preserve the optional section',async({page})=>{
@@ -214,28 +235,16 @@ for (const mode of ['native','cancelled','clipboard','manual']) test(`Campaign f
 });
 
 test('Campaign film: an expired petition click keeps its target stable and updates both invitations',async({page})=>{
- await page.clock.setFixedTime(new Date('2027-01-13T23:59:59Z'));
+ await page.clock.setFixedTime(new Date('2026-11-24T23:59:59Z'));
  await page.goto('/index.html#campaign-film');
  const link=page.locator('#film-petition-action');await link.scrollIntoViewIfNeeded();
  const before=await link.boundingBox();
- await page.clock.setFixedTime(new Date('2027-01-14T00:00:00Z'));
+ await page.clock.setFixedTime(new Date('2026-11-25T00:00:00Z'));
  await link.dispatchEvent('pointerdown');
  expect(await link.boundingBox()).toEqual(before);
  await expect(link).toHaveText('Sign the petition');
  await page.route(petition,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional closed petition</h1>'}));
  await link.click();await expect(page).toHaveURL(petition);
- await page.goBack();await expect(link).toHaveText('View the petition');
- await expect(page.locator('#film-petition-note')).toContainText('closing date');
-});
-
-for(const route of ['share','download','youtube'])test(`Campaign film: a long-open ${route} action retires the dated video after midnight`,async({page})=>{
- await page.addInitScript(()=>{window.videoShares=[];Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.videoShares.push(data)});});
- await page.clock.setFixedTime(new Date('2027-01-13T23:59:59Z'));await page.goto('/index.html#campaign-film');
- if(route!=='share')await page.locator('#film-share-fallback > summary').click();
- await page.clock.setFixedTime(new Date('2027-01-14T00:00:00Z'));
- let downloads=0;page.on('download',()=>downloads++);
- await page.locator(route==='share'?'#film-share-trigger':route==='youtube'?'#film-youtube':'#film-share-fallback a[download]').first().click();
- await expect(page.locator('.film-sharing')).toBeHidden();
- await expect(page.locator('#film-status')).toContainText('deadline');
- expect(await page.evaluate(()=>window.videoShares)).toEqual([]);expect(downloads).toBe(0);
+ await page.goBack();await expect(link).toHaveText('View the council petition');
+ await expect(page.locator('#film-petition-note')).toContainText('closed on 24 November 2026');
 });
