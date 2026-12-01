@@ -4,6 +4,7 @@
 
 - Feature the campaign’s 12 November rally video on Home, with a direct YouTube watch link, then the council petition button. Keep the 14 October campaign film, media links and transcript at the existing share permalink.
 - Use Richmond’s verified 24 November closure date in the active campaign routes. Keep the council’s dated signature record and the separately verified Parliament moderation link visible after closure, with the live online-signature refresh retired.
+- Independent campaign and evidence reviews confirmed the featured source, retained film and petition wording. Independent UX review checked the finished layout at 320 and 1440 pixels with light, dark and no-script variants. A native iPhone 17 Pro running iOS 26.5 verified opening the film disclosure by touch. Homepage smoke, privacy and security, Node unit, manifest and navigation checks passed locally. Hosted checks and live verification are recorded in the release pull request.
 
 ## Unreleased — legal fund wording
 

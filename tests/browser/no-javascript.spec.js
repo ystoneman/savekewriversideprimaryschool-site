@@ -822,11 +822,15 @@ test('No JavaScript: the rally, council petition and dated film work with native
  await page.route(rally,route=>route.fulfill({contentType:'text/html',body:'<h1>Fictional rally watch page</h1>'}));
  await page.goto('/#rally-video');
  const watch=page.getByRole('link',{name:'Watch the rally video on YouTube'});
+ await expect(watch).toBeInViewport();
  await watch.tap();await expect(page).toHaveURL(rally);
- await page.goBack();await expect(watch).toBeInViewport();
+ await page.goBack();await expect(page).toHaveURL(/\/#rally-video$/);
+ // With scripts off WebKit controls the restored scroll position. Check the
+ // fragment and native controls here, and check scroll recovery with scripts on.
+ await expect(watch).toBeVisible();await expect(watch).toHaveAttribute('href',rally);
  await expect(page.locator('#film-petition-action')).toHaveAttribute('href','https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249');
  await expect(page.locator('#film-petition-action')).toHaveText('View the council petition');
- await page.goto('/#campaign-film');
+ await page.goto('/index.html#campaign-film');
  const summary=page.locator('#film-heading');
  await expect(summary).toBeInViewport();await expect(summary).toHaveText('Campaign film · 14 October 2026');
  await summary.tap();
