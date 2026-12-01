@@ -19,7 +19,7 @@ async function production(page, context, value, options={}) {
     if(options.wait)await options.wait;
     await route.fulfill({status:options.status||200,json:value,headers:{'X-Test-Fixture':'intentional-error','Access-Control-Allow-Origin':origin}});
   });
-  await page.clock.setFixedTime(new Date('2026-10-18T14:50:00Z'));
+  await page.clock.setFixedTime(new Date(options.at||'2026-10-18T14:50:00Z'));
   await page.goto(origin+'/');return reads;
 }
 const record='529 signatures in total, including 223 on paper. Council petition page, 23 November 2026, 13:12 GMT.';
@@ -64,14 +64,23 @@ test.describe('Petition tracker without JavaScript',()=>{
  await expect(page.locator('#petition-progress .petition-source a')).toHaveAttribute('href',source);
  });
 });
-test('Petition tracker: visible through London 13 January, hidden from 14 January, and a late response is ignored',async({page,context})=>{
+test('Petition tracker: retains the council record and Parliament status while ignoring a response after closure',async({page,context})=>{
  let release;const wait=new Promise(resolve=>release=resolve);
  await production(page,context,{onlineSignatures:500,checkedAt,source},{wait});
- await page.clock.setFixedTime(new Date('2027-01-13T23:59:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+ await page.clock.setFixedTime(new Date('2026-11-24T23:59:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
  await expect(page.locator('#petition-progress')).toBeVisible();await expect(page.locator('#petition-action')).toHaveText('Sign the petition');
- await page.clock.setFixedTime(new Date('2027-01-14T00:00:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
- await expect(page.locator('#petition-progress')).toBeHidden();await expect(page.locator('#petition-national')).toBeHidden();release();
- await expect(page.locator('#petition-total')).toHaveText('306');await expect(page.locator('#petition-action')).toHaveText('View the petition');
+ await page.clock.setFixedTime(new Date('2026-11-25T00:00:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+ await expect(page.locator('#petition-progress')).toBeVisible();await expect(page.locator('#petition-national')).toBeVisible();
+ const response=page.waitForResponse(endpoint);release();await response;
+ await expect(page.locator('#petition-total')).toHaveText('306');await expect(page.locator('#petition-action')).toHaveText('View the council petition');
+});
+test('Petition tracker: a post-closure visit uses the council record without a live signature request',async({page,context})=>{
+ const reads=await production(page,context,{onlineSignatures:500,checkedAt,source},{at:'2026-12-01T12:00:00Z'});
+ await page.waitForLoadState('load');
+ await combinedUntouched(page);
+ await expect(page.locator('#petition-total')).toHaveText('306');
+ await expect(page.locator('#petition-national a')).toBeVisible();
+ expect(reads).toHaveLength(0);
 });
 for(const type of ['pointerdown','keydown'])test(`Petition tracker: a delayed response after ${type} leaves the pressed layout still`,async({page,context})=>{
  let release;const wait=new Promise(resolve=>release=resolve);

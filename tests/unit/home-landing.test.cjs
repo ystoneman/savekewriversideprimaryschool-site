@@ -63,31 +63,31 @@ test('countdown midnight refresh does not move a pressed target before click',()
 });
 
 test('petition stays active after consultation closes and through its own final day',()=>{
- for(const at of ['2026-10-17T12:00:00Z','2027-01-13T23:59:59Z']){
-  const s=state(at);assert.equal(s.petition.textContent,'Sign the petition');assert.match(s.petitionNote.textContent,/13 January 2027/);assert.match(s.action.href,/richmond.gov.uk/);
+ for(const at of ['2026-10-17T12:00:00Z','2026-11-24T23:59:59Z']){
+  const s=state(at);assert.equal(s.petition.textContent,'Sign the petition');assert.match(s.petitionNote.textContent,/24 November 2026/);assert.match(s.action.href,/richmond.gov.uk/);
   // After the consultation closes the petition leads and drops the response reminder.
   assert.doesNotMatch(s.petitionNote.textContent,/does not replace/);assert.equal(s.action.hidden,true);
  }
 });
-test('petition retires independently on London 14 January, including an already open page',()=>{
- const s=state('2027-01-13T23:59:59Z');s.advance('2027-01-14T00:00:00Z');s.petition.events.click({type:'click'});
- assert.equal(s.petition.textContent,'View the petition');assert.match(s.petitionNote.textContent,/closing date.*has passed/);
+test('petition retires independently on London 25 November, including an already open page',()=>{
+ const s=state('2026-11-24T23:59:59Z');s.advance('2026-11-25T00:00:00Z');s.petition.events.click({type:'click'});
+ assert.equal(s.petition.textContent,'View the council petition');assert.match(s.petitionNote.textContent,/closed on 24 November 2026/);
 });
 
 for (const [at,label] of [
- ['2026-10-13T12:00:00Z','92 days left'],
- ['2026-10-13T23:00:00Z','91 days left'],
- ['2026-10-24T22:59:59Z','81 days left'],
- ['2026-10-24T23:00:00Z','80 days left'],
- ['2026-10-25T23:59:59Z','80 days left'],
- ['2026-10-26T00:00:00Z','79 days left'],
- ['2027-01-12T12:00:00Z','1 day left'],
- ['2027-01-13T00:00:00Z','Closes today'],
+ ['2026-10-13T12:00:00Z','42 days left'],
+ ['2026-10-13T23:00:00Z','41 days left'],
+ ['2026-10-24T22:59:59Z','31 days left'],
+ ['2026-10-24T23:00:00Z','30 days left'],
+ ['2026-10-25T23:59:59Z','30 days left'],
+ ['2026-10-26T00:00:00Z','29 days left'],
+ ['2026-11-23T12:00:00Z','1 day left'],
+ ['2026-11-24T00:00:00Z','Closes today'],
 ]) test('petition countdown uses London calendar days at '+at,()=>{
- const s=state(at);assert.match(s.petitionNote.textContent,new RegExp('^'+label+' · Petition closes 13 January 2027\\.'));
+ const s=state(at);assert.match(s.petitionNote.textContent,new RegExp('^'+label+' · Petition closes 24 November 2026\\.'));
 });
 test('petition countdown refreshes an open page while retaining the pressed target',()=>{
- const s=state('2027-01-12T23:59:59Z');s.advance('2027-01-13T00:00:00Z');s.petition.events.pointerdown({type:'pointerdown'});
+ const s=state('2026-11-23T23:59:59Z');s.advance('2026-11-24T00:00:00Z');s.petition.events.pointerdown({type:'pointerdown'});
  assert.match(s.petitionNote.textContent,/^1 day left/);s.petition.events.click({type:'click'});assert.match(s.petitionNote.textContent,/^Closes today/);
- s.advance('2027-01-14T00:00:00Z');s.tick();assert.equal(s.petition.textContent,'View the petition');assert.doesNotMatch(s.petitionNote.textContent,/days? left|Closes today/);
+ s.advance('2026-11-25T00:00:00Z');s.tick();assert.equal(s.petition.textContent,'View the council petition');assert.doesNotMatch(s.petitionNote.textContent,/days? left|Closes today/);
 });

@@ -21,17 +21,17 @@
     const calendarDay = Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')));
     // The petition runs beyond consultation week; use its own published date.
     if (petition && event?.type !== 'pointerdown') {
-      const closed = today > '2027-01-13';
-      petition.textContent = closed ? 'View the petition' : 'Sign the petition';
-      if (filmPetition) filmPetition.textContent = closed ? 'View the petition' : 'Sign the petition';
+      const closed = today > '2026-11-24';
+      petition.textContent = closed ? 'View the council petition' : 'Sign the petition';
+      if (filmPetition) filmPetition.textContent = closed ? 'View the council petition' : 'Sign the petition';
       const consultationOpen = today <= '2026-10-16';
       if (closed) {
-        petitionNote.textContent = 'The published petition closing date, 13 January 2027, has passed. Check the council’s petition page for its status.';
+        petitionNote.textContent = 'The council petition closed on 24 November 2026.';
       } else {
         const count = document.createElement('strong');
         count.className = 'countdown';
-        count.textContent = countdownText(Date.UTC(2027, 0, 13), calendarDay);
-        petitionNote.replaceChildren(count, document.createTextNode(' · Petition closes 13 January 2027. For people who live, work or study in Richmond borough; a Richmond Account is required.'+(consultationOpen ? ' Signing does not replace your consultation response.' : '')));
+        count.textContent = countdownText(Date.UTC(2026, 10, 24), calendarDay);
+        petitionNote.replaceChildren(count, document.createTextNode(' · Petition closes 24 November 2026. For people who live, work or study in Richmond borough; a Richmond Account is required.'+(consultationOpen ? ' Signing does not replace your consultation response.' : '')));
       }
       if (filmPetitionNote) filmPetitionNote.textContent = petitionNote.textContent;
     }

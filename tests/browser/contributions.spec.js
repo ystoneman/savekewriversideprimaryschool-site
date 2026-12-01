@@ -13,7 +13,7 @@ test('Share ideas offers distinct routes for letters, the petition and private c
   await page.goto('/feedback.html');
   await expect(page.locator('a[href^="supporters.html"]')).toHaveCount(0);
   for (const [name, destination, target] of [
-    ['Sign the petition', /get-involved.html#petition$/, '#petition'],
+    ['View the council petition', /get-involved.html#petition$/, '#petition'],
     ['Write a community letter', /letters.html#letter-form$/, '#letter-form'],
     ['Send a private message', /about.html#contact$/, '#contact form'],
   ]) {

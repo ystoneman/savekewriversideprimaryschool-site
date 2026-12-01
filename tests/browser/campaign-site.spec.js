@@ -789,8 +789,8 @@ test.describe('Current actions first', () => {
     await page.clock.setFixedTime(new Date('2026-10-19T12:00:00Z'));
     await page.goto('/get-involved.html');
     const button = page.locator('#involved-petition-action');
-    await expect(button).toHaveAccessibleName('Sign petition by 13 Jan 2027');
-    await expect(button.locator('time')).toHaveAttribute('datetime', '2027-01-13');
+    await expect(button).toHaveAccessibleName('Sign petition by 24 Nov 2026');
+    await expect(button.locator('time')).toHaveAttribute('datetime', '2026-11-24');
     await expect(page.locator('#petition > p')).toContainText('live, work or study in Richmond borough');
     await expect(page.locator('#petition > p')).toContainText('Richmond Account');
     for (const [name, url] of [
@@ -819,25 +819,25 @@ test.describe('Current actions first', () => {
     }
   });
 
-  for (const [at, expired] of [['2027-01-13T23:59:59Z', false], ['2027-01-14T00:00:00Z', true]]) {
+  for (const [at, expired] of [['2026-11-24T23:59:59Z', false], ['2026-11-25T00:00:00Z', true]]) {
     test(`petition invitation follows its independent London closing date at ${at}`, async ({ page }) => {
       await page.clock.setFixedTime(new Date(at));
       await page.goto('/get-involved.html#petition');
       await expect(page.locator('#petition-title')).toHaveText(expired ? 'View the petition' : 'Sign the petition');
-      await expect(page.locator('#involved-petition-action')).toHaveAccessibleName(expired ? 'View petition · closed 13 Jan 2027' : 'Sign petition by 13 Jan 2027');
+      await expect(page.locator('#involved-petition-action')).toHaveAccessibleName(expired ? 'View petition · closed 24 Nov 2026' : 'Sign petition by 24 Nov 2026');
       await expect(page.locator('#involved-petition-action')).toHaveAttribute('href', petition);
     });
   }
 
   test('midnight refresh keeps a held petition target stable, then updates on activation and Back', async ({ page }) => {
-    await page.clock.install({ time: new Date('2027-01-13T23:59:00Z') });
+    await page.clock.install({ time: new Date('2026-11-24T23:59:00Z') });
     await page.goto('/get-involved.html#petition');
     const link = page.locator('#involved-petition-action');
     await link.focus();
     await link.dispatchEvent('pointerdown');
     const before = await link.boundingBox();
     await page.clock.runFor(61_000);
-    await expect(link).toHaveAccessibleName('Sign petition by 13 Jan 2027');
+    await expect(link).toHaveAccessibleName('Sign petition by 24 Nov 2026');
     expect(await link.boundingBox()).toEqual(before);
     await page.evaluate(() => dispatchEvent(new PointerEvent('pointerup')));
     await page.route(petition, route => route.fulfill({ contentType: 'text/html', body: '<h1>Fictional petition</h1>' }));
@@ -845,18 +845,18 @@ test.describe('Current actions first', () => {
     await expect(page).toHaveURL(petition);
     await page.goBack();
     await expect(page.locator('#petition-title')).toHaveText('View the petition');
-    await expect(link).toHaveAccessibleName('View petition · closed 13 Jan 2027');
+    await expect(link).toHaveAccessibleName('View petition · closed 24 Nov 2026');
     await expect(link).toBeInViewport();
   });
 
   test('unpressed long-open page updates the whole petition invitation without stealing focus', async ({ page }) => {
-    await page.clock.install({ time: new Date('2027-01-13T23:59:00Z') });
+    await page.clock.install({ time: new Date('2026-11-24T23:59:00Z') });
     await page.goto('/get-involved.html#petition');
     const link = page.locator('#involved-petition-action');
     await link.focus();
     await page.clock.runFor(61_000);
     await expect(page.locator('#petition-title')).toHaveText('View the petition');
-    await expect(link).toHaveAccessibleName('View petition · closed 13 Jan 2027');
+    await expect(link).toHaveAccessibleName('View petition · closed 24 Nov 2026');
     await expect(link).toBeFocused();
   });
 

@@ -6,19 +6,14 @@
   const endpoint = 'https://kew-riverside-statistics.analytics-backend.workers.dev/petition';
   const number = new Intl.NumberFormat('en-GB');
   const date = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/London',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
-  function retire() {
+  function petitionClosed() {
     const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     const part = type => parts.find(item => item.type === type).value;
     const today = `${part('year')}-${part('month')}-${part('day')}`;
-    tracker.hidden = today > '2027-01-13';
-    return tracker.hidden;
+    return today > '2026-11-24';
   }
-  retire();
-  window.addEventListener('pageshow', retire);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) retire(); });
-  setInterval(() => { if (!document.hidden) retire(); }, 60000);
   // Local previews remain offline; production makes one functional aggregate read.
-  if (tracker.hidden || location.hostname !== 'savekewriversideprimaryschool.org') return;
+  if (petitionClosed() || location.hostname !== 'savekewriversideprimaryschool.org') return;
   // A late result must not move a control under a finger or keyboard focus.
   let interacted = false;
   ['pointerdown','keydown'].forEach(type => document.addEventListener(type, () => { interacted = true; }, {once:true,capture:true}));
@@ -30,7 +25,7 @@
       const checked = Date.parse(value?.checkedAt);
       if (!value || Object.keys(value).sort().join() !== 'checkedAt,onlineSignatures,source' ||
           !Number.isSafeInteger(value.onlineSignatures) || value.onlineSignatures < 0 || value.onlineSignatures > 1000000 ||
-          value.source !== source || !Number.isFinite(checked) || checked > Date.now() + 60000 || Date.now() - checked > 86400000 || retire() || interacted) return;
+          value.source !== source || !Number.isFinite(checked) || checked > Date.now() + 60000 || Date.now() - checked > 86400000 || petitionClosed() || interacted) return;
       // Online-only detail with its own date. The dated combined total
       // (#petition-combined) is a separate council snapshot and is never
       // rewritten or recalculated here: paper signatures arrive irregularly.
