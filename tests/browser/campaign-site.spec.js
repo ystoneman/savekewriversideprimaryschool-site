@@ -244,7 +244,22 @@ test('Campaign updates are dated exactly, newest first, and the petition entry l
     expect(dates[index] <= dates[index - 1], `${dates[index]} follows ${dates[index - 1]} (newest first)`).toBe(true);
   }
   const bbc = page.locator('#update-bbc');
-  await expect(entries.first()).toHaveAttribute('id', 'update-national-petition');
+  await expect(entries.first()).toHaveAttribute('id', 'update-save-our-schools-20261207');
+  await expect(entries.nth(1)).toHaveAttribute('id', 'update-national-petition');
+  const announcement = entries.first();
+  await expect(announcement.locator('time')).toHaveAttribute('datetime', '2026-12-02');
+  await expect(announcement).toContainText('Monday, 7 December 2026, from 5 to 6:30 pm');
+  await expect(announcement).toContainText('10 Downing Street');
+  await expect(announcement).toContainText('The National Education Union poster advertises');
+  const poster = announcement.locator('figure.update-photo img');
+  await expect(poster).toHaveAttribute('src', 'images/save-our-schools-20261207.jpg');
+  await expect(poster).toHaveAttribute('alt', /Save Our Schools poster.*Event details/);
+  await expect(poster).toHaveAttribute('width', '1079');
+  await expect(poster).toHaveAttribute('height', '1528');
+  await poster.scrollIntoViewIfNeeded();
+  await expect.poll(() => poster.evaluate(img => img.complete && img.naturalWidth === 1079 && img.naturalHeight === 1528)).toBe(true);
+  expect(await poster.evaluate(img => new URL(img.currentSrc).origin)).toBe(new URL(page.url()).origin);
+  await expect(announcement.locator('figcaption')).toContainText('National Education Union / Stop School Cuts');
   await expect(page.locator('#update-committee-decision time')).toHaveAttribute('datetime', '2026-11-12');
   await expect(page.locator('#update-committee-papers time')).toHaveAttribute('datetime', '2026-11-05');
   await expect(page.locator('#update-consultation-deadline time')).toHaveAttribute('datetime', '2026-10-16');

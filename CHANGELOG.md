@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Save Our Schools poster
+
+- Add the 2 December announcement of the planned 7 December demonstration to Campaign updates, with organiser-attributed event details in HTML and a credited, metadata-stripped local poster. Keep existing dated entries and navigation unchanged.
+- Explicitly allowlist the poster and update chronological, image-loading and virtual-production regression coverage. The owner confirmed redistribution permission. No separate organiser event listing was located; the supplied poster is the source for the advertised details. Full hosted validation and deployment verification remain release gates.
+
 ## Unreleased — York House rally video on Home
 
 - Feature the campaign’s 12 November rally video on Home, with a direct YouTube watch link, then the council petition button. Keep the 14 October campaign film, media links and transcript at the existing share permalink.
