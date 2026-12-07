@@ -244,7 +244,17 @@ test('Campaign updates are dated exactly, newest first, and the petition entry l
     expect(dates[index] <= dates[index - 1], `${dates[index]} follows ${dates[index - 1]} (newest first)`).toBe(true);
   }
   const bbc = page.locator('#update-bbc');
-  await expect(entries.first()).toHaveAttribute('id', 'update-national-petition');
+  const decemberRally = page.locator('#update-december-school-cuts-rally');
+  await expect(decemberRally.locator('time')).toHaveAttribute('datetime', '2026-12-07');
+  await expect(decemberRally).toContainText('advertised a demonstration at 10 Downing Street');
+  await expect(decemberRally).toContainText('5 to 6:30 pm');
+  const poster = decemberRally.getByRole('img', { name: /Save Our Schools protest poster/ });
+  await expect(poster).toHaveAttribute('src', 'images/save-our-schools-20261207.jpg');
+  await poster.scrollIntoViewIfNeeded();
+  await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth === 706 && image.naturalHeight === 1000)).toBe(true);
+  await expect(poster).toBeVisible();
+  const nationalPetition = page.locator('#update-national-petition');
+  await expect(nationalPetition.locator('time')).toHaveAttribute('datetime', '2026-11-20');
   await expect(page.locator('#update-committee-decision time')).toHaveAttribute('datetime', '2026-11-12');
   await expect(page.locator('#update-committee-papers time')).toHaveAttribute('datetime', '2026-11-05');
   await expect(page.locator('#update-consultation-deadline time')).toHaveAttribute('datetime', '2026-10-16');
