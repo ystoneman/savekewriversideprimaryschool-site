@@ -2,7 +2,7 @@
 
 ## Unreleased — 7 December school cuts rally
 
-- Record the advertised 7 December demonstration on Campaign updates as accessible text, without republishing third-party artwork or implying the event took place.
+- Record the advertised 7 December demonstration on Campaign updates as accessible text with the approved original flyer. Attribute the organizers and do not imply the event took place.
 
 ## Unreleased — York House rally video on Home
 
