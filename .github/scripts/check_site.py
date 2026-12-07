@@ -35,7 +35,7 @@ understand.html understand.css understand.js understand-data.json richmond-schoo
 voice.css voice.js contribute.css sent.html sent.js private-form.js respond-reminder.ics
 og-home.png og-letters.png og-ideas.png og-videos.png
 og-fundraising-trustees-v1.png og-fundraising-admin-v1.png
-dates.html get-involved.html updates.html questions.html campaign.css campaign.js images/york-house-rally.jpg
+dates.html get-involved.html updates.html questions.html campaign.css campaign.js images/york-house-rally.jpg images/save-our-schools-20261207.jpg
 design.css images/riverside-landscape.svg fonts/OFL-Archivo.txt fonts/OFL-Instrument-Sans.txt
 fonts/archivo-latin.woff2 fonts/archivo-latin-ext.woff2 fonts/instrument-sans-latin.woff2 fonts/instrument-sans-latin-ext.woff2
 '''.split())
