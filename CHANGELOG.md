@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 7 December school cuts rally
+
+- Record the advertised 7 December demonstration on Campaign updates as accessible text, without republishing third-party artwork or implying the event took place.
+
 ## Unreleased — York House rally video on Home
 
 - Feature the campaign’s 12 November rally video on Home, with a direct YouTube watch link, then the council petition button. Keep the 14 October campaign film, media links and transcript at the existing share permalink.
