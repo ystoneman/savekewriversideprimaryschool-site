@@ -23,7 +23,7 @@ test('Short guides: homepage Help arrives at usable actions on Get involved', as
   await expect(respond).toBeInViewport({ ratio: 1 });
   await expect(respond).toHaveAttribute('href', official);
   await expect(page.locator('main details')).toHaveCount(0);
-  await expect(page.locator('#petition a[href="https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249"]')).toBeVisible();
+  await expect(page.locator('#petition #involved-petition-action[href="https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249"]')).toBeVisible();
   const letter = page.locator('#share-your-story').getByRole('link', { name: 'Write a community letter' });
   await expect(letter).toBeVisible();
   await expect(letter).toHaveAttribute('href', 'letters.html#letter-form');

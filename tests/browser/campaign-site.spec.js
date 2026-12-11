@@ -156,7 +156,7 @@ test.describe('Get involved', () => {
       expect(await link.count(), `${label} (${href}) is linked`).toBeGreaterThan(0);
       await expect(link.first(), `${label} is visible`).toBeVisible();
     }
-    await expect(page.locator('#petition a[href="' + petition + '"]')).toBeVisible();
+    await expect(page.locator('#petition #involved-petition-action[href="' + petition + '"]')).toBeVisible();
     await expect(page.locator('#respond a[href="' + officialForm + '"]')).toHaveText(/Respond to the council/);
   });
 
@@ -235,7 +235,7 @@ test('Campaign updates are dated exactly, newest first, and the petition entry l
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Campaign updates');
   const entries = page.locator('main ol.update-list > li');
   expect(await entries.count(), 'There are campaign updates').toBeGreaterThan(1);
-  const dates = await entries.evaluateAll(items => items.map(item => item.querySelectorAll('time[datetime]').length === 1 ? item.querySelector('time[datetime]').getAttribute('datetime') : null));
+  const dates = await entries.evaluateAll(items => items.map(item => item.querySelectorAll(':scope > .update-date > time[datetime]').length === 1 ? item.querySelector(':scope > .update-date > time[datetime]').getAttribute('datetime') : null));
   for (const date of dates) {
     expect(date, 'Each update has one exact date').toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Date(date + 'T00:00:00Z').toISOString().slice(0, 10), `${date} is a real calendar date`).toBe(date);
@@ -514,7 +514,7 @@ test.describe('Get involved order around the deadline', () => {
     await page.clock.setFixedTime(new Date('2026-10-16T23:00:00Z'));
     await page.goto('/get-involved.html');
     expect(await order(page)).toEqual(['petition', 'representatives']);
-    await expect(page.locator('#petition a[href="' + petition + '"]')).toBeVisible();
+    await expect(page.locator('#petition #involved-petition-action[href="' + petition + '"]')).toBeVisible();
     expect(await page.locator('main > section').last().getAttribute('id')).toBe('respond');
     await page.goto('/get-involved.html#respond');
     await expectScrollSettled(page, 'get-involved.html#respond');
@@ -527,7 +527,7 @@ test.describe('Get involved order around the deadline', () => {
     expect(await order(page)).toEqual(['respond', 'petition']);
     await page.clock.runFor(61_000);
     expect(await order(page)).toEqual(['petition', 'representatives']);
-    const link = page.locator('#petition a[href="' + petition + '"]');
+    const link = page.locator('#petition #involved-petition-action[href="' + petition + '"]');
     await link.focus();
     await page.clock.runFor(121_000);
     expect(await order(page)).toEqual(['petition', 'representatives']);

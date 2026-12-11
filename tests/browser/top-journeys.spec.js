@@ -73,7 +73,7 @@ for (const [width, height] of [[320, 568], [390, 844]]) {
     await expectScrollSettled(page, 'Get involved arrival after the deadline');
     await expect(page.locator('#respond a[data-current-response]')).toBeHidden();
     await expect(page.locator('#petition h2')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator(`#petition a[href="${petition}"]`)).toBeVisible();
+    await expect(page.locator(`#petition #involved-petition-action[href="${petition}"]`)).toBeVisible();
     expect(await page.locator('main section[id]').evaluateAll(sections => sections.map(section => section.id).slice(0, 2))).toEqual(['petition', 'representatives']);
     expect(await page.locator('main > section').last().getAttribute('id')).toBe('respond');
     const closed = page.locator('#respond [data-stage="closed"]');
