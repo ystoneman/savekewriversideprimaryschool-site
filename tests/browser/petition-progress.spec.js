@@ -60,17 +60,17 @@ test.describe('Petition tracker without JavaScript',()=>{
  test('retains the dated combined total, online detail and official links',async({page})=>{
  await page.goto('/');await combinedUntouched(page);
  await expect(page.locator('#petition-total')).toHaveText('306');
- await expect(page.locator('#petition-national a')).toHaveAttribute('href','https://petition.parliament.uk/petitions/787773/moderation-info');
+ await expect(page.locator('#petition-action')).toHaveAttribute('href','https://petition.parliament.uk/petitions/787773');
  await expect(page.locator('#petition-progress .petition-source a')).toHaveAttribute('href',source);
  });
 });
-test('Petition tracker: retains the council record and Parliament status while ignoring a response after closure',async({page,context})=>{
+test('Petition tracker: retains the council record and Parliament and council destinations separately while ignoring a response after closure',async({page,context})=>{
  let release;const wait=new Promise(resolve=>release=resolve);
  await production(page,context,{onlineSignatures:500,checkedAt,source},{wait});
  await page.clock.setFixedTime(new Date('2026-11-24T23:59:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
  await expect(page.locator('#petition-progress')).toBeVisible();await expect(page.locator('#petition-action')).toHaveText('Sign the petition');
  await page.clock.setFixedTime(new Date('2026-11-25T00:00:00Z'));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
- await expect(page.locator('#petition-progress')).toBeVisible();await expect(page.locator('#petition-national')).toBeVisible();
+ await expect(page.locator('#petition-progress')).toBeVisible();await expect(page.locator('#petition-council-closed')).toBeVisible();
  const response=page.waitForResponse(endpoint);release();await response;
  await expect(page.locator('#petition-total')).toHaveText('306');await expect(page.locator('#petition-action')).toHaveText('View the council petition');
 });
@@ -79,7 +79,7 @@ test('Petition tracker: a post-closure visit uses the council record without a l
  await page.waitForLoadState('load');
  await combinedUntouched(page);
  await expect(page.locator('#petition-total')).toHaveText('306');
- await expect(page.locator('#petition-national a')).toBeVisible();
+ await expect(page.locator('#petition-council-closed')).toBeVisible();
  expect(reads).toHaveLength(0);
 });
 for(const type of ['pointerdown','keydown'])test(`Petition tracker: a delayed response after ${type} leaves the pressed layout still`,async({page,context})=>{
@@ -99,5 +99,5 @@ for(const width of [320,390,1440])test(`Petition tracker: ${width}px keeps actio
  await expect(page.locator('#petition-progress')).toHaveAccessibleName('Council petition signatures');
  await page.emulateMedia({colorScheme:'dark'});await page.locator('#petition-progress').scrollIntoViewIfNeeded();
  await expect(page.locator('#petition-combined')).toBeVisible();
- await expect(page.locator('#petition-national a')).toBeVisible();await expect(page.locator('#petition-progress .petition-source a')).toBeVisible();
+ await expect(page.locator('#petition-council-closed')).toBeVisible();await expect(page.locator('#petition-progress .petition-source a')).toBeVisible();
 });

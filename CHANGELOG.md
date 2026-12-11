@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — UK Parliament petition
+
+- Feature the open UK Parliament petition on Home and Get involved; keep Richmond’s closed petition and its verified figures in the historical record. Add a dated Campaign updates entry without removing the earlier moderation record.
+
 ## Unreleased — 7 December school cuts rally
 
 - Record the advertised 7 December demonstration on Campaign updates as accessible text with the approved original flyer. Attribute the organizers and do not imply the event took place.
