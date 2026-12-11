@@ -91,3 +91,15 @@ test('petition countdown refreshes an open page while retaining the pressed targ
  assert.match(s.petitionNote.textContent,/^1 day left/);s.petition.events.click({type:'click'});assert.match(s.petitionNote.textContent,/^Closes today/);
  s.advance('2026-11-25T00:00:00Z');s.tick();assert.equal(s.petition.textContent,'View the council petition');assert.doesNotMatch(s.petitionNote.textContent,/days? left|Closes today/);
 });
+
+test('the Parliament petition replaces the historic council action and closes on the London date', () => {
+ const s=state('2026-12-10T23:59:59Z');
+ assert.equal(s.petition.textContent,'View the council petition');
+ s.advance('2026-12-11T00:00:00Z');s.tick();
+ assert.equal(s.petition.href,'https://petition.parliament.uk/petitions/787773');
+ assert.equal(s.petition.textContent,'Sign the Parliament petition');
+ assert.match(s.petitionNote.textContent,/11 June 2027/);
+ s.advance('2027-06-11T23:00:00Z');s.tick();
+ assert.equal(s.petition.textContent,'View the Parliament petition');
+ assert.match(s.petitionNote.textContent,/closed on 11 June 2027/);
+});

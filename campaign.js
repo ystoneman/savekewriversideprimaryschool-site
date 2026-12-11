@@ -8,6 +8,9 @@
   if (!blocks.length) return;
   const respond = document.getElementById('respond'), petition = document.getElementById('petition');
   const petitionAction = document.getElementById('involved-petition-action');
+  const councilPetition = 'https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249';
+  const parliamentPetition = 'https://petition.parliament.uk/petitions/787773';
+  const councilRecord = document.getElementById('council-petition-record');
   let pointerHeld = false;
   const refresh = () => {
     if (pointerHeld) return;
@@ -24,12 +27,22 @@
       respond.setAttribute('aria-labelledby', closed ? 'respond-closed-title' : 'respond-title');
     }
     if (petitionAction) {
-      const expired = today > '2026-11-24';
-      const title = expired ? 'View the petition' : 'Sign the petition';
+      const national = today >= '2026-12-11';
+      const expired = today > (national ? '2027-06-11' : '2026-11-24');
+      const title = national ? 'UK Parliament petition' : (expired ? 'View the petition' : 'Sign the petition');
       const label = expired ? 'View petition · closed' : 'Sign petition by';
       const heading = document.getElementById('petition-title');
       const note = document.getElementById('involved-petition-note');
-      const text = expired ? 'The council petition received 529 signatures and closed on 24 November 2026.' : 'For people who live, work or study in Richmond borough. You’ll need a Richmond Account.';
+      const date = petitionAction.querySelector('time');
+      const dateText = national ? '11 Jun 2027' : '24 Nov 2026';
+      const href = national ? parliamentPetition : councilPetition;
+      if (petitionAction.href !== href) petitionAction.href = href;
+      if (date.textContent !== dateText) {
+        date.dateTime = national ? '2027-06-11' : '2026-11-24';
+        date.textContent = dateText;
+      }
+      if (councilRecord) councilRecord.hidden = !national;
+      const text = national ? 'Ask for independent review of school closure proposals in England.' : expired ? 'The council petition received 529 signatures and closed on 24 November 2026.' : 'For people who live, work or study in Richmond borough. You’ll need a Richmond Account.';
       if (note.textContent !== text) note.textContent = text;
       const actionLabel = petitionAction.querySelector('[data-petition-label]');
       if (heading.textContent !== title) heading.textContent = title;
@@ -40,7 +53,7 @@
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   // Preserve a pressed touch target across midnight. Refresh on activation too,
-  // including keyboard/new-tab/context-menu routes, without changing its URL.
+  // including keyboard/new-tab/context-menu routes.
   if (petitionAction) {
     petitionAction.addEventListener('pointerdown', () => { pointerHeld = true; });
     window.addEventListener('pointerup', () => { pointerHeld = false; });

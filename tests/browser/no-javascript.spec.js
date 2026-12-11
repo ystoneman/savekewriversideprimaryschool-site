@@ -514,8 +514,8 @@ test('No JavaScript: Get involved offers every action and the archived parent pl
   expect(checklist.suggestedFilename()).toBe('kew-riverside-response-checklist.pdf');
   expect(await checklist.failure()).toBeNull();
   await expect(page.locator('#petition a[href="https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249"]')).toBeVisible();
-  await expect(page.locator('#petition time')).toHaveAttribute('datetime', '2026-11-24');
-  await expect(page.locator('#petition a.primary')).toHaveAccessibleName('View petition · closed 24 Nov 2026');
+  await expect(page.locator('#petition time')).toHaveAttribute('datetime', '2027-06-11');
+  await expect(page.locator('#petition a.primary')).toHaveAccessibleName('Sign petition by 11 Jun 2027');
   for (const href of ['https://cabnet.richmond.gov.uk/mgMemberIndex.aspx?bcr=1', 'https://members.parliament.uk/FindYourMP']) await expect(page.locator(`#representatives a[href="${href}"]`)).toBeVisible();
   for (const href of ['letters.html#letter-form', 'letters.html']) await expect(page.locator(`#share-your-story a[href="${href}"]`)).toBeVisible();
   await expect(page.locator('#parent-video.recruitment-action a[href="videos.html#upload"]')).toBeVisible();
@@ -812,12 +812,12 @@ test('No JavaScript: letters reading comes first and writing remains an ordinary
 });
 
 test('No JavaScript: petition is a dated direct action and school footer links need no disclosure',async({page})=>{
- await page.goto('/index.html');await expect(page.locator('#petition-action')).toHaveAccessibleName('View the council petition');await expect(page.locator('#petition-note')).toContainText('24 November 2026');
- const petition='https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249';await page.route(petition,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional petition</h1>'}));await page.locator('#petition-action').tap();await expect(page).toHaveURL(petition);
+ await page.goto('/index.html');await expect(page.locator('#petition-action')).toHaveAccessibleName('Sign the Parliament petition');await expect(page.locator('#petition-note')).toContainText('11 June 2027');
+ const petition='https://petition.parliament.uk/petitions/787773';await page.route(petition,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional petition</h1>'}));await page.locator('#petition-action').tap();await expect(page).toHaveURL(petition);
  await page.goBack();const footer=page.locator('.footer-discovery');await footer.scrollIntoViewIfNeeded();await expect(footer.getByRole('link',{name:'Parent Voices on YouTube'})).toBeVisible();await expect(footer.getByRole('link',{name:'Visit our Open Days'})).toBeVisible();
 });
 
-test('No JavaScript: the rally, council petition and dated film work with native controls',{tag:'@home-smoke'},async({page})=>{
+test('No JavaScript: the rally, Parliament petition and dated film work with native controls',{tag:'@home-smoke'},async({page})=>{
  const rally='https://www.youtube.com/shorts/vkmH3aUkqsY';
  await page.route(rally,route=>route.fulfill({contentType:'text/html',body:'<h1>Fictional rally watch page</h1>'}));
  await page.goto('/#rally-video');
@@ -828,8 +828,8 @@ test('No JavaScript: the rally, council petition and dated film work with native
  // With scripts off WebKit controls the restored scroll position. Check the
  // fragment and native controls here, and check scroll recovery with scripts on.
  await expect(watch).toBeVisible();await expect(watch).toHaveAttribute('href',rally);
- await expect(page.locator('#film-petition-action')).toHaveAttribute('href','https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249');
- await expect(page.locator('#film-petition-action')).toHaveText('View the council petition');
+ await expect(page.locator('#film-petition-action')).toHaveAttribute('href','https://petition.parliament.uk/petitions/787773');
+ await expect(page.locator('#film-petition-action')).toHaveText('Sign the Parliament petition');
  await page.goto('/index.html#campaign-film');
  const summary=page.locator('#film-heading');
  await expect(summary).toBeInViewport();await expect(summary).toHaveText('Campaign film · 14 October 2026');

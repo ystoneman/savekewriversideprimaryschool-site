@@ -2,6 +2,8 @@
 (() => {
   const council = 'https://www.richmond.gov.uk/services/children_and_family_care/schools_and_colleges/school_organisation_consultations/kew_riverside_consultation';
   const form = 'https://docs.google.com/forms/d/e/1FAIpQLSda5oPsdUlrJkf6vACC_AjvXFR6-ki3iBymNIF5BAWNxf85xQ/viewform';
+  const councilPetition = 'https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249';
+  const parliamentPetition = 'https://petition.parliament.uk/petitions/787773';
   const action = document.getElementById('main-action');
   const note = document.getElementById('action-note');
   const petition = document.getElementById('petition-action');
@@ -22,10 +24,18 @@
     // The petition runs beyond consultation week; use its own published date.
     if (petition && event?.type !== 'pointerdown') {
       const closed = today > '2026-11-24';
-      petition.textContent = closed ? 'View the council petition' : 'Sign the petition';
-      if (filmPetition) filmPetition.textContent = closed ? 'View the council petition' : 'Sign the petition';
+      const national = today >= '2026-12-11';
+      const nationalClosed = today > '2027-06-11';
+      const label = national ? (nationalClosed ? 'View the Parliament petition' : 'Sign the Parliament petition') : (closed ? 'View the council petition' : 'Sign the petition');
+      for (const link of [petition, filmPetition]) {
+        if (!link) continue;
+        link.href = national ? parliamentPetition : councilPetition;
+        if (link.textContent !== label) link.textContent = label;
+      }
       const consultationOpen = today <= '2026-10-16';
-      if (closed) {
+      if (national) {
+        petitionNote.textContent = nationalClosed ? 'The Parliament petition closed on 11 June 2027.' : 'It asks for independent review of school closure proposals in England. Closes 11 June 2027.';
+      } else if (closed) {
         petitionNote.textContent = 'The council petition closed on 24 November 2026.';
       } else {
         const count = document.createElement('strong');

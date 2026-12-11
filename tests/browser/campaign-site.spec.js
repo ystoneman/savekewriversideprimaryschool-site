@@ -339,8 +339,8 @@ for (const scripts of [true,false]) test.describe(`Updates discovery with script
   await expect(page.locator('#update-committee-decision')).toContainText('The campaign’s position');
   await expect(page.locator('#update-committee-decision a[href="https://cabnet.richmond.gov.uk/ieDecisionDetails.aspx?AIId=500006564"]')).toHaveCount(1);
   await expect(page.locator('#update-press-18-november a')).toHaveAttribute('href','https://www.mylondon.news/news/south-london-news/devastating-plans-close-london-primary-34924134');
-  await expect(page.locator('#update-national-petition a')).toHaveAttribute('href','https://petition.parliament.uk/petitions/787773');
-  await expect(page.locator('#update-national-petition')).toContainText('not open for signatures yet');
+  await expect(page.locator('#update-national-petition a').first()).toHaveAttribute('href','https://petition.parliament.uk/petitions/787773');
+  await expect(page.locator('#update-national-petition')).toContainText('not yet open for signatures on that date');
   await expect(page.locator('#update-committee-papers time')).toHaveAttribute('datetime','2026-11-05');
   await expect(page.locator('#update-news a')).toHaveCount(4);
  });
@@ -968,23 +968,34 @@ test('Homepage: the dated combined council total leads the card and is never lab
   await expect(page.locator('.intro')).toHaveText(/On 12 November a council committee approved publishing formal notices proposing closure on 31 August 2027\./);
 });
 
-test('Homepage: the Parliament petition is described as awaiting checks and its status link returns to the card', async ({ page, context }) => {
-  const status = 'https://petition.parliament.uk/petitions/787773/moderation-info';
+test('Home and Get involved lead to the open Parliament petition and retain the Richmond record', async ({ page, context, hasTouch }) => {
+  const national = 'https://petition.parliament.uk/petitions/787773';
   const opened = [];
-  await context.route('https://petition.parliament.uk/**', route => { opened.push(route.request().url()); return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Fictional status</title><p>Fictional Parliament status page</p>' }); });
-  await page.goto('/index.html');
-  const national = page.locator('#petition-national');
-  await expect(national).toContainText('awaiting checks');
-  await expect(national).toContainText('not open for public signatures yet');
-  await expect(national).not.toContainText(/soon|sign it|independent review/i);
-  await expect(page.locator('#petition-action')).toHaveAttribute('href', 'https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249');
-  await national.getByRole('link', { name: 'Check the Parliament petition status' }).click();
-  await expect(page).toHaveURL(status);
-  expect(opened).toEqual([status]);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/index\.html$/);
-  await expect(page.locator('#petition-combined')).toHaveText('529');
-  await expect(page.locator('#petition-action')).toBeVisible();
+  await context.route('https://petition.parliament.uk/**', route => {
+    opened.push(route.request().url());
+    return route.fulfill({ contentType: 'text/html', body: '<h1>Fictional Parliament petition page</h1>' });
+  });
+  await page.clock.setFixedTime(new Date('2026-12-11T12:00:00Z'));
+  await page.setViewportSize({width: 320, height: 568});
+  for (const [path, selector, archive, name] of [
+    ['/index.html', '#petition-action', '#petition-progress', 'Sign the Parliament petition'],
+    ['/get-involved.html', '#involved-petition-action', '#council-petition-record', 'Sign petition by 11 Jun 2027'],
+  ]) {
+    await page.goto(path);
+    const action = page.locator(selector);
+    await expect(action).toHaveAccessibleName(name);
+    await expect(action).toHaveAttribute('href', national);
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(archive)).toContainText('529');
+    await expect(page.locator(archive + ' a[href="' + petition + '"]')).toBeVisible();
+    if (hasTouch) await action.tap(); else await action.press('Enter');
+    await expect(page).toHaveURL(national);
+    await page.goBack();
+    await expect(action).toBeVisible();
+  }
+  expect(opened).toEqual([national, national]);
+  await page.goto('/updates.html#update-national-petition-open');
+  await expect(page.locator('#update-national-petition-open a')).toHaveAttribute('href', national);
 });
 
 test('Homepage and Updates: the rally illustration loads and dated rally photos stay in place', async ({ page }) => {

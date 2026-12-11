@@ -3,6 +3,7 @@ const media='/media/kew-petition-film-ram-20261014.mp4?v=2026101805';
 const portrait='/media/kew-petition-film-ram-4x5-20261014.mp4?v=2026101805';
 const mediaRoute='**/media/kew-petition-film-ram-*.mp4*';
 const selectedMedia=page=>page.viewportSize().width<=700?portrait:media;
+const parliament='https://petition.parliament.uk/petitions/787773';
 const petition='https://www2.richmond.gov.uk/Account/ePetitionDetails.aspx?ID=249';
 const rally='https://www.youtube.com/shorts/vkmH3aUkqsY';
 
@@ -112,11 +113,11 @@ test.describe('Campaign film without JavaScript',()=>{
   await page.locator('#film-heading').click();
   await expect(page.locator('.film-player .film-poster:visible')).toHaveAttribute('href',selectedMedia(page).slice(1));
   await expect(page.locator('#film-heading')).toContainText('14 October 2026');
-  await expect(page.locator('#petition-note')).toContainText('24 November 2026');
-  await expect(page.locator('main a[href="'+petition+'"]')).toHaveCount(3);
+  await expect(page.locator('#petition-note')).toContainText('11 June 2027');
+  await expect(page.locator('main a[href="'+petition+'"]')).toHaveCount(1);
  await expect(page.locator('#petition-action, #film-petition-action')).toHaveCount(2);
  await expect(page.locator('#petition-progress .petition-source a')).toHaveAttribute('href',petition);
-  await expect(page.locator('#film-petition-action')).toHaveText('View the council petition');
+  await expect(page.locator('#film-petition-action')).toHaveText('Sign the Parliament petition');
   await page.locator('#film-share-fallback > summary').click();
   await expect(page.locator('#film-share-url')).toHaveValue('https://savekewriversideprimaryschool.org/#campaign-film');
   await expect(page.locator('#film-share-fallback a[download]')).toHaveCount(2);
@@ -155,12 +156,13 @@ test('Campaign film: playback and sharing remain available after the originally 
 
 test('Campaign film: the original shared fragment still works after both featured handoffs',async({page,hasTouch})=>{
  await page.route(rally,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional rally watch page</h1>'}));
- await page.route(petition,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional petition</h1>'}));
+ await page.route(parliament,r=>r.fulfill({contentType:'text/html',body:'<h1>Fictional petition</h1>'}));
+ await page.clock.setFixedTime(new Date('2026-12-11T12:00:00Z'));
  await page.goto('/index.html');await page.goto('/index.html#rally-video');
  const watch=page.getByRole('link',{name:'Watch the rally video on YouTube'});
  if(hasTouch) await watch.tap();else await watch.press('Enter');
  await expect(page).toHaveURL(rally);await page.goBack();
- await page.locator('#film-petition-action').press('Enter');await expect(page).toHaveURL(petition);
+ await page.locator('#film-petition-action').press('Enter');await expect(page).toHaveURL(parliament);
  await page.goBack();await expect(page).toHaveURL(/#rally-video$/);
  await page.goto('/index.html#campaign-film');
  await expect(page.locator('#film-heading')).toBeInViewport();
@@ -225,6 +227,7 @@ for (const mode of ['native','cancelled','clipboard','manual']) test(`Campaign f
   Object.defineProperty(navigator,'share',{configurable:true,value:mode==='native'||mode==='cancelled'?async data=>{window.videoShares.push(data);if(mode==='cancelled')throw new DOMException('Cancelled','AbortError');}:undefined});
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:mode==='manual'?undefined:{writeText:async text=>window.videoCopies.push(text)}});
  },mode);
+ await page.clock.setFixedTime(new Date('2026-12-11T12:00:00Z'));
  await page.goto('/index.html?utm_source=fictional#campaign-film');
  await page.locator('#film-share-trigger').click();
  const canonical='https://savekewriversideprimaryschool.org/#campaign-film';
@@ -241,7 +244,7 @@ for (const mode of ['native','cancelled','clipboard','manual']) test(`Campaign f
   expect(await page.locator('#film-share-url').evaluate(el=>el.selectionEnd-el.selectionStart)).toBe(canonical.length);
  }
  await expect(page.locator('#film-share-trigger')).toBeEnabled();
- await expect(page.locator('#film-petition-action')).toHaveAttribute('href',petition);
+ await expect(page.locator('#film-petition-action')).toHaveAttribute('href',parliament);
 });
 
 test('Campaign film: an expired petition click keeps its target stable and updates both invitations',async({page})=>{
