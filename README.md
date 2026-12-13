@@ -189,7 +189,7 @@ The homepage retains each former fragment as a `.legacy-route` with an explicit 
 
 ## Video publication permissions
 
-New Parent Voices submissions require explicit YouTube publication permission and offer separate optional unchecked news-media permission. Receipt/storage/personal review remains a separate required consent. Earlier saved permissions, including delayed uploads, keep their original scope. Use [the permission-version rules](VIDEO-PERMISSIONS.md) before manual publication or media disclosure; store actual records privately outside this repository. Both Google form routes and the Dropbox request retain their existing public URLs.
+Parent Voices uses one signed-in Google form for permissions and private upload. New submissions require receipt, storage, review and AI processing consent and separate YouTube permission. News-media and paid-ads choices are optional and unchecked. Arrange transfers privately for earlier permissions or people without Google. Preserve [the original scope of each permission](VIDEO-PERMISSIONS.md) and keep records outside this repository.
 
 ## Legacy address compatibility
 

@@ -1,5 +1,9 @@
 # UX design decisions
 
+## Parent Voices upload without Dropbox
+
+J9 keeps the printed videos.html#upload address. The existing Google form combines permissions and upload without a separate file request. Explain required sign-in before the button and offer private contact alongside it. People with earlier permission records can finish privately without agreeing to new terms. Keep historical notices for withdrawal and review. Browser verification is recorded in CHANGELOG.md.
+
 ## UK Parliament petition — 11 December 2026
 
 J2/J6: use the existing prominent petition slots on Home and Get involved for the open Parliament petition. Preserve the historic Richmond totals, closure date and direct council record in secondary text. Keep both petitions distinct from the council response, recruitment and legal fund routes. No new menu item, embed or tracking.

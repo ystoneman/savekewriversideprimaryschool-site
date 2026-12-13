@@ -694,7 +694,7 @@ test.describe('Visual contribution cards', () => {
     await expect(video).toContainText('adults only');
     await expect(video).toContainText('children off camera');
     await expect(video).toContainText('YouTube permission required');
-    await expect(video).toContainText('Permissions first, then private upload');
+    await expect(video).toContainText('Google sign-in for private upload');
     await expect(video).toContainText('published automatically after checks');
     await expect(page.locator('#share-your-story a[href="videos.html#upload"]')).toHaveCount(0);
     await expect(page.locator('#parent-video.recruitment-action > .contribution-kicker')).toHaveText('Discover the school');
