@@ -1,6 +1,12 @@
 # Video permission versions
 
-Maintenance only: no contributor records belong in this repository. The live forms, Dropbox request and public video/privacy pages must agree. Permission is assessed manually per recording; upload date never determines scope.
+Maintenance only: no contributor records belong in this repository. Assess permission per recording. Upload date never determines scope.
+
+## Current website route
+
+Use the Google upload form (2026-09-29-videos-v4) for new school-life testimonials. Verify required receipt, storage, review and AI processing consent and separate YouTube permission before processing or release. News media and paid ads remain separate opt-ins. For an earlier two-step submission (including 2026-09-29-videos-dropbox-v4), arrange any outstanding transfer privately under the existing choices. Never require a new publication choice to complete an earlier upload. Preserve the original records and apply the retention and withdrawal rules in privacy.html#video-privacy.
+
+The following entries are historical.
 
 ## Original notices, preserved
 

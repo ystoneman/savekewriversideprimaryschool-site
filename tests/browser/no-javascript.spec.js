@@ -575,7 +575,7 @@ test('No JavaScript: shared research links land still before a graphic or source
 test('No JavaScript: video guidance and external upload route remain available', async ({ page }) => {
   await page.goto('/letters.html');
   await page.locator('main a[href="videos.html#upload"]').tap();
-  await expect(page.locator('#upload-step-two')).toContainText('No account needed');
+  await expect(page.locator('#upload-requirements')).toContainText('Google sign-in');
   const destination = await page.locator('#video-upload-link').getAttribute('href');
   await page.route(destination, route => route.fulfill({contentType:'text/html',body:'<!doctype html><title>Fictional permission handoff</title><p>No upload sent.</p>'}));
   await expect(page.locator('#upload-help')).toHaveAttribute('open','');
@@ -644,7 +644,7 @@ test('No JavaScript: the exact video QR upload address keeps a working permissio
   await expect(page.locator('#video-upload-link')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#upload .video-council-note a').first()).toHaveAttribute('href', 'https://docs.google.com/forms/d/e/1FAIpQLSda5oPsdUlrJkf6vACC_AjvXFR6-ki3iBymNIF5BAWNxf85xQ/viewform');
   await expect(page.locator('.video-three')).toContainText('Adults only. Keep children off camera.');
-  await expect(page.locator('#upload-step-two')).toContainText('No account needed');
+  await expect(page.locator('#upload-requirements')).toContainText('Google sign-in');
   const link = page.locator('#video-upload-link');
   const destination = await link.getAttribute('href');
   await page.route(destination, route => route.fulfill({ contentType: 'text/html', body: '<h1>Fictional video permission handoff</h1><p>No upload sent.</p>' }));
@@ -661,7 +661,8 @@ test('No JavaScript: video publication purpose and upload support survive direct
   await expect(page.locator('#upload')).toContainText('YouTube permission required');
   await expect(page.locator('#upload')).toContainText('News-media and paid-ads choices are optional');
   await expect(page.locator('#resume-instructions')).toContainText('including any earlier private-only choice');
-  await expect(page.locator('#private-video-alternative')).toHaveCount(0);
+  await expect(page.locator('#resume-instructions a')).toHaveAttribute('href', 'about.html#contact');
+  await expect(page.locator('#private-video-alternative')).toHaveAttribute('href', 'about.html#contact');
   await page.locator('#upload-help a[href="about.html#contact"]').last().tap();
   await expect(page).toHaveURL(/about.html#contact$/);
 });

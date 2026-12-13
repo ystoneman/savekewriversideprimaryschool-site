@@ -2,9 +2,7 @@ const { test, expect, expectDestination, expectScrollSettled } = require('./fixt
 
 // These journeys exercise the open consultation; deadline cases override this date.
 test.use({ consultationDate: '2026-10-15T12:00:00Z' });
-const upload = 'https://docs.google.com/forms/d/e/1FAIpQLScJZ8ZnZWTaPUIoM9l2Vjir7TgNNTHuUyDEF5uLRJolm8iccg/viewform';
-const dropbox = 'https://www.dropbox.com/request/9uaa0fawrtdz6pv8b6hn';
-const legacy = 'https://docs.google.com/forms/d/e/1FAIpQLSfK3b8XtDJ5_mhKWTqxfZpZwPOJLGXjN1QIQYTKYlJ0dRAHHQ/viewform';
+const upload = 'https://docs.google.com/forms/d/e/1FAIpQLSfK3b8XtDJ5_mhKWTqxfZpZwPOJLGXjN1QIQYTKYlJ0dRAHHQ/viewform';
 const official = 'https://docs.google.com/forms/d/e/1FAIpQLSda5oPsdUlrJkf6vACC_AjvXFR6-ki3iBymNIF5BAWNxf85xQ/viewform';
 
 // Get involved replaced the Menu's Share a video row (13 October 2026).
@@ -19,7 +17,7 @@ for (const source of ['get-involved.html', 'letters.html', 'feedback.html']) {
     await expectDestination(page, 'videos.html#upload', baseURL);
     // Site links open at the permission step, as the flyer QR code does.
     await expect(page.locator('#video-upload-link')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('#upload-step-two')).toContainText('No account needed');
+    await expect(page.locator('#upload-requirements')).toContainText('Google sign-in');
     await expect(page.locator('.video-three')).toContainText('Adults only. Keep children off camera.');
     await expect(page.locator('#video-title')).toHaveText('Parent testimonials');
   });
@@ -35,8 +33,8 @@ test('Video: upload is a clear external handoff without embedded trackers or loc
   await expect(page.locator('iframe,video,form,input[type="file"]')).toHaveCount(0);
   await expect(page.locator('.video-process')).toContainText('If you consent to AI processing, Claude, OpenAI and VEED may help review and edit your recording');
   await expect(page.locator('#video-upload-link')).toHaveText(/^Share your parent testimonial/);
-  await expect(page.locator('#upload-step-two')).toContainText('Permissions first, then private upload');
-  await expect(page.locator('#resume-instructions')).toContainText('same email in both steps');
+  await expect(page.locator('.video-process')).toContainText('one video up to 1 GB in the same form');
+  await expect(page.locator('#resume-instructions')).toContainText('No new form is needed');
   await expect(page.locator('.video-process')).toContainText('An unmatched upload stays private');
   await expect(page.locator('#video-upload-link')).toHaveAttribute('aria-describedby', 'upload-requirements upload-step-two recording-rule');
   await expect(page.locator('#upload-help a[href^="https://www.youtube.com"]')).toHaveAttribute('href', 'https://www.youtube.com/@KewParentVoices');
@@ -79,7 +77,7 @@ test('Video: withdrawal leads to private request and non-Google alternative stay
   await page.goto('/videos.html');
   await page.locator('#upload-help summary').click();
   await expect(page.locator('section[aria-labelledby="video-choices"]')).toContainText('New submissions require YouTube publication permission');
-  await expect(page.locator('section[aria-labelledby="video-choices"]')).toContainText('filename question is optional');
+  await expect(page.locator('section[aria-labelledby="video-choices"]')).toContainText('Google records your account name');
   await expect(page.locator('section[aria-labelledby="video-choices"]')).toContainText('Your face and voice can still identify you');
   await page.locator('section[aria-labelledby="video-choices"] a[href^="feedback.html"]').click();
   await expect(page.locator('input[name="kind"][value="privacy"]')).toBeChecked();
@@ -123,32 +121,25 @@ test('Video: focusing and opening upload help stays still before a link is used'
   await expectScrollSettled(page, 'Opening upload help');
 });
 
-for (const [name, selector, destination] of [
-  ['resume a permitted Dropbox upload', '#dropbox-upload-link', dropbox],
-  ['keep the original Google upload available', '#legacy-google-upload-link', legacy],
-]) {
-  test(`Video: ${name}`, async ({ page, hasTouch }) => {
-    const requests = [];
-    await page.route(destination, async route => {
-      requests.push(route.request().method());
-      await route.fulfill({contentType:'text/html',body:'<!doctype html><title>Fictional external destination</title><p>No data sent.</p>'});
-    });
-    await page.goto('/videos.html');
-    if (selector.includes('legacy')) {
-      const summary = page.locator('#upload-help summary');
-      if (hasTouch) await summary.tap(); else { await summary.focus(); await page.keyboard.press('Enter'); }
-      await expect(page.locator('#upload-help')).toContainText('It requires Google sign-in');
-      await expect(page.locator('#upload-help')).toContainText('you do not need to submit it again');
-    } else {
-      await expect(page.locator('#resume-instructions')).toContainText('Already started?');
-    }
+for (const selector of ['#private-video-alternative', '#resume-instructions a']) {
+  test('Video: private transfer via ' + selector, async ({ page, baseURL, hasTouch }) => {
+    await page.goto('/videos.html#upload');
     const link = page.locator(selector);
+    await expect(link).toBeVisible();
     if (hasTouch) await link.tap(); else await link.click();
-    await expect(page).toHaveURL(destination);
-    expect(requests).toEqual(['GET']);
+    await expectDestination(page, 'about.html#contact', baseURL);
+    await page.goBack();
+    await expect(page).toHaveURL(/videos\.html#upload$/);
   });
 }
 
+test('Video: Help uses the same Google form and explains completed uploads', async ({ page }) => {
+  await page.goto('/videos.html#upload-problems');
+  await expect(page.locator('#upload-help')).toContainText('It requires Google sign-in');
+  await expect(page.locator('#upload-help')).toContainText('you do not need to submit it again');
+  await expect(page.locator('#legacy-google-upload-link')).toHaveAttribute('href', upload);
+  await expect(page.locator('a[href*="dropbox.com"], a[href*="1FAIpQLScJZ8"]')).toHaveCount(0);
+});
 
 test('Video: direct arrival explains testimonial purpose and retains upload help and council route', async ({ page, baseURL, hasTouch }) => {
   await page.route(official, route => route.fulfill({ contentType: 'text/html', body: '<h1>Fictional official response destination</h1><p>No response sent.</p>' }));
@@ -172,7 +163,7 @@ test('Video: direct arrival explains testimonial purpose and retains upload help
   await expect(page).toHaveURL(/videos.html#upload$/);
   await expect(page.locator('#video-upload-link')).toBeVisible();
   await expect(card.locator('#resume-instructions')).toContainText('including any earlier private-only choice, even if you upload later');
-  await expect(page.locator('#private-video-alternative')).toHaveCount(0);
+  await expect(page.locator('#private-video-alternative')).toHaveAttribute('href', 'about.html#contact');
   await page.locator('#upload-help summary').click();
   const contact = page.locator('#upload-help a[href="about.html#contact"]').last();
   await expect(contact).toBeVisible();
@@ -200,12 +191,10 @@ test('Video: paid-ads permission is separate, versioned and never inferred from 
   await page.locator('#upload-help summary').click();
   await expect(page.locator('#upload-help')).toContainText('optional news-media and paid-ads choices');
   await expect(page.locator('#video-upload-link')).toHaveAttribute('href', upload);
-  await expect(page.locator('#dropbox-upload-link')).toHaveAttribute('href', dropbox);
-  await expect(page.locator('#legacy-google-upload-link')).toHaveAttribute('href', legacy);
   await page.goto('/privacy.html');
   const notice = page.locator('section[aria-labelledby="video-privacy"]');
   for (const version of ['2026-09-29-videos-v4', '2026-09-29-videos-dropbox-v4', '2026-09-26-videos-v3', '2026-09-26-videos-dropbox-v3', '2026-09-22-videos-v1', '2026-09-22-videos-v2', '2026-09-22-videos-dropbox-v1', '2026-09-22-videos-dropbox-v2']) await expect(notice).toContainText(version);
-  await expect(notice).toContainText('an earlier record grants no paid-ads permission');
+  await expect(notice).toContainText('Paid ads require an explicit opt-in on the saved record');
   await expect(notice).toContainText('The YouTube permission alone does not allow Yann to use the recording on other social platforms, in a council collection, in paid ads or in a mailing list.');
   await expect(notice).not.toContainText('in advertising or in a mailing list');
   await expect(page.locator('#video-ads-privacy')).toContainText('not run for the school or PTA');
@@ -228,7 +217,7 @@ for (const [width, height] of [[320,568],[375,667],[390,844],[1440,1000]]) {
       const button = page.locator('#video-upload-link');
       await expect(button).toHaveText(/^Share your parent testimonial/);
       await expect(button).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('#upload-requirements')).toContainText('form separately asks for AI processing');
+      await expect(page.locator('#upload-requirements')).toContainText('must also agree separately to AI processing');
       const position = await button.evaluate(element => ({top:element.getBoundingClientRect().top,bar:document.querySelector('.site-orientation').getBoundingClientRect().bottom}));
       expect(position.top).toBeGreaterThanOrEqual(position.bar);
       await expect(page.locator('.video-three > li')).toHaveCount(3);

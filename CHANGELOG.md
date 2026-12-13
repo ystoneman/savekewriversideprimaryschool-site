@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Parent Voices uploads
+
+- Route the existing video QR and links to the signed-in Google upload form. Remove the Dropbox request and permission-only handoff from the website and analytics. Keep earlier consent records distinct and offer private contact without Google.
+- Checked the signed-in Google form without submitting. Independent campaign and UX reviews led to private completion for earlier contributors and clearer permission wording. Local validation passed 157 Python and 49 Node tests and the 153-file public site check.
+
 ## Unreleased — UK Parliament petition
 
 - Feature the open UK Parliament petition on Home and Get involved; keep Richmond’s closed petition and its verified figures in the historical record. Add a dated Campaign updates entry without removing the earlier moderation record.
